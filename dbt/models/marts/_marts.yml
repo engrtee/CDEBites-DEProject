@@ -1,0 +1,50 @@
+# Docs + tests for marts. Docs: https://docs.getdbt.com/docs/build/data-tests
+version: 2
+
+models:
+  - name: fct_orders
+    description: "One row per order: amounts, payment outcome, items, and delivery stages."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_users'), field: user_id}
+              config: {severity: warn}
+      - name: restaurant_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_restaurants'), field: restaurant_id}
+              config: {severity: warn}
+      - name: courier_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_couriers'), field: courier_id}
+              config: {severity: warn}
+
+  - name: dim_users
+    description: "One row per user with lifetime order behaviour."
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+
+  - name: dim_restaurants
+    columns:
+      - name: restaurant_id
+        data_tests: [unique, not_null]
+
+  - name: dim_couriers
+    columns:
+      - name: courier_id
+        data_tests: [unique, not_null]
+
+  - name: mart_delivery_performance
+    description: "Delay breakdown by city, cuisine and hour."
+  - name: mart_promo_performance
+    description: "Promo codes: repeat vs one-time usage."
+    columns:
+      - name: promo_code
+        data_tests: [unique, not_null]
+  - name: mart_funnel_daily
+    description: "Daily funnel step counts from app events."

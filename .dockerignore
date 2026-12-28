@@ -1,0 +1,12 @@
+# Never copy secrets, local state or bulky folders into the image.
+.env
+.git
+.venv
+**/__pycache__
+terraform
+data
+docs
+*.tfstate*
+dbt/target
+dbt/logs
+dbt/dbt_packages

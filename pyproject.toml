@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cdebite"
+version = "0.1.0"
+description = "CDEBite unified data platform: extraction, loading and modelling pipeline"
+requires-python = ">=3.10"
+dependencies = [
+  "boto3>=1.35",
+  "pandas>=2.2",
+  "pyarrow>=17.0",
+  "SQLAlchemy>=2.0",
+  "psycopg2-binary>=2.9",
+  "python-dotenv>=1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/W = pycodestyle errors/warnings, F = pyflakes (unused imports, undefined names), I = import order
+select = ["E", "F", "W", "I"]

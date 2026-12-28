@@ -1,0 +1,22 @@
+# Raw tables loaded by cdebite.load.redshift_loader (all columns TEXT).
+# Docs: https://docs.getdbt.com/docs/build/sources
+version: 2
+
+sources:
+  - name: raw_data
+    schema: raw_data
+    description: "Raw layer: one table per source entity, loaded from the S3 raw bucket via COPY."
+    # Freshness: warn if nothing new arrived in 2 days, error after 7.
+    loaded_at_field: "left(replace(_extracted_at, 'T', ' '), 19)::timestamp"
+    freshness:
+      warn_after: {count: 2, period: day}
+      error_after: {count: 7, period: day}
+    tables:
+      - name: users
+      - name: restaurants
+      - name: orders
+      - name: order_items
+      - name: payments
+      - name: couriers
+      - name: app_events
+      - name: driver_gps_pings

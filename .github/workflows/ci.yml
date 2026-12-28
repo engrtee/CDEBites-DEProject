@@ -1,0 +1,55 @@
+# CI: runs on every push and pull request. Fails the build if code doesn't meet the checks.
+# Docs: https://docs.github.com/en/actions
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-python:
+    name: Lint Python (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Rules and line length come from [tool.ruff] in pyproject.toml
+      - uses: astral-sh/ruff-action@v4.1.0
+        with:
+          src: "src dags"
+
+  terraform:
+    name: Terraform fmt + validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.11.4"
+      - name: Format check
+        run: terraform fmt -check -recursive terraform
+      # -backend=false: validate the code without connecting to AWS or the state bucket
+      - name: Validate bootstrap
+        run: terraform -chdir=terraform/bootstrap init -backend=false && terraform -chdir=terraform/bootstrap validate
+      - name: Validate main
+        run: terraform -chdir=terraform init -backend=false && terraform -chdir=terraform validate
+
+  dbt:
+    name: dbt parse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # parse checks every model, ref and test compiles, WITHOUT connecting to Redshift
+      - name: Install dbt and parse
+        env:
+          DBT_REDSHIFT_HOST: ci
+          DBT_REDSHIFT_DATABASE: ci
+          DBT_REDSHIFT_USER: ci
+          DBT_REDSHIFT_PASSWORD: ci
+          DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+        run: |
+          python3 -m venv .dbt-venv
+          .dbt-venv/bin/pip install --quiet "dbt-core>=1.10,<2" "dbt-redshift>=1.10,<2"
+          .dbt-venv/bin/dbt parse --project-dir dbt --profiles-dir dbt

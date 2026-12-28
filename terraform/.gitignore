@@ -1,0 +1,13 @@
+
+# Secrets / local config
+.env
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+backend.hcl
+*.tfplan
+terraform.exe

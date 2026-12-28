@@ -1,0 +1,45 @@
+# Local Airflow for CDEBite: Postgres (Airflow's metadata DB) + one Airflow container.
+# `airflow standalone` runs the scheduler, API server, Dag processor and triggerer together.
+# Fine for a local project; production would run each component separately (or use MWAA).
+# Docs: https://airflow.apache.org/docs/apache-airflow/stable/start.html
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+
+  airflow:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: ${DOCKER_IMAGE:-cdebite-pipeline:local}
+    command: standalone
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env            # same settings as local runs (profile names, bucket, Redshift)
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # Local only: skip the login screen. Never use this on a shared server.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      ENVIRONMENT: docker
+    volumes:
+      # AWS named profiles from your laptop, read-only (no keys copied into the image).
+      - ${USERPROFILE:-~}/.aws:/home/airflow/.aws:ro
+      # Live-edit DAGs without rebuilding.
+      - ./dags:/opt/airflow/dags
+    ports:
+      - "8080:8080"
+
+volumes:
+  airflow-db:

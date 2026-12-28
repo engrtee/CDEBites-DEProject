@@ -1,0 +1,16 @@
+# Connection settings. NO secrets here: everything comes from environment variables,
+# which cdebite.transform.run_dbt sets after reading the password from Secrets Manager.
+# Docs: https://docs.getdbt.com/docs/core/connect-data-platform/redshift-setup
+cdebite:
+  target: dev
+  outputs:
+    dev:
+      type: redshift
+      host: "{{ env_var('DBT_REDSHIFT_HOST') }}"
+      port: "{{ env_var('DBT_REDSHIFT_PORT', '5439') | int }}"
+      dbname: "{{ env_var('DBT_REDSHIFT_DATABASE') }}"
+      user: "{{ env_var('DBT_REDSHIFT_USER') }}"
+      password: "{{ env_var('DBT_REDSHIFT_PASSWORD') }}"
+      schema: analytics
+      threads: 4
+      sslmode: require

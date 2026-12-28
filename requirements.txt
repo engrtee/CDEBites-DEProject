@@ -1,0 +1,10 @@
+boto3>=1.35
+pandas>=2.2
+pyarrow>=17.0
+SQLAlchemy>=2.0
+psycopg2-binary>=2.9
+python-dotenv>=1.0
+
+redshift-connector>=2.1
+dbt-core>=1.10,<2
+dbt-redshift>=1.10,<2

@@ -1,0 +1,21 @@
+# dbt project for CDEBite. Docs: https://docs.getdbt.com/reference/dbt_project.yml
+name: cdebite
+version: "1.0.0"
+profile: cdebite
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  cdebite:
+    staging:
+      # Views: always reflect the latest raw data, cost nothing to store.
+      +materialized: view
+      +schema: staging
+    marts:
+      # Tables: pre-computed for fast analytics queries.
+      +materialized: table
+      +schema: marts

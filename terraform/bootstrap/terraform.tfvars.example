@@ -1,0 +1,4 @@
+# Copy this file to terraform.tfvars (gitignored) and fill in your values.
+aws_profile = "cdebite-target"
+aws_region  = "eu-central-1"
+project     = "cdebite"
